@@ -21,7 +21,7 @@ function animateCount(el, target, suffix = '') {
 
 // Počet balíčků a donace se berou z objednávek (publikovaná tabulka, jen dvě čísla).
 // Hodnoty níže jsou záloha, kdyby se tabulka nenačetla.
-const STATS_URL = '';
+const STATS_URL = 'https://docs.google.com/spreadsheets/d/1fasK65A5Zwh-aHG0eG69hJqWcM6_HFLOZG9AfqX-a3k/gviz/tq?tqx=out:csv&headers=0&range=A1:B1';
 let BAGS = 35;
 let KC = BAGS * 100;
 
@@ -61,7 +61,7 @@ if (STATS_URL) {
   fetch(STATS_URL)
     .then(r => r.ok ? r.text() : Promise.reject(r.status))
     .then(t => {
-      const m = t.trim().match(/^(\d+),(\d+)$/);
+      const m = t.trim().match(/^"?(\d+)"?,"?(\d+)"?$/);
       if (m && +m[1] >= 35) applyStats(+m[1], +m[2]);
     })
     .catch(() => {});

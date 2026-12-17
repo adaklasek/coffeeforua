@@ -113,7 +113,7 @@ exports.handler = async (event) => {
   Zapražíme a odešleme do 3 pracovních dnů. Až bude zásilka na místě, přijde ti zpráva od dopravce.
 </div>
 <p style="background:#EBF2FF;padding:12px 16px;border-radius:4px;font-size:14px">
-  🇺🇦 100 Kč z každého balíčku jde přímo organizaci Resistance Support Club.
+  🇺🇦 Z každého balíčku věnuju 100 Kč organizaci Resistance Support Club.
 </p>
 <p style="font-size:14px">Díky, Adam<br><span style="color:#666">BRAVE BREW · adaklasek@gmail.com</span></p>
 </body></html>`;

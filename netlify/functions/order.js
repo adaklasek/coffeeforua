@@ -31,7 +31,8 @@ const PRICE_SWITCH = Date.parse('2026-12-18T00:00:00+01:00');
 const pricesAt = t => t >= PRICE_SWITCH
   ? { etiopie: 365, costarica: 345, oba: 699 }
   : { etiopie: 340, costarica: 320, oba: 660 };
-const EXTRA_OPTIONS = [0, 100, 200, 500];
+// Příspěvky navíc se přes web nevybírají (zákon o veřejných sbírkách), odkazujeme přímo na RSC.
+const EXTRA_OPTIONS = [0];
 const NAMES  = {
   etiopie:   'Ethiopia Single Origin 250g',
   costarica: 'Costa Rica Single Origin 250g',
@@ -180,7 +181,7 @@ ${qrBlock}
   <tr><td style="padding:8px 12px">Doprava</td><td style="padding:8px 12px;text-align:right">${o.doprava === 'alzabox' ? 'AlzaBox' : o.doprava === 'kuryr' ? 'Zásilkovna - kurýr' : 'Zásilkovna - výdejní místo'}${o.vydejna ? ` (${o.vydejna})` : ''} ${o.shipCost === 0 ? '· zdarma' : `· ${o.shipCost} Kč`}</td></tr>
   ${o.extra ? `<tr style="background:#f5f5f5"><td style="padding:8px 12px">Příspěvek na Ukrajinu navíc</td><td style="padding:8px 12px;text-align:right">${o.extra} Kč</td></tr>` : ''}
   <tr style="background:#0D0D0D;color:#fff"><td style="padding:8px 12px"><strong>Celkem</strong></td><td style="padding:8px 12px;text-align:right"><strong>${o.total} Kč</strong></td></tr>
-  <tr style="background:#005BBB;color:#fff"><td style="padding:8px 12px">Z toho na Ukrajinu</td><td style="padding:8px 12px;text-align:right"><strong>${o.donated} Kč</strong></td></tr>
+  <tr style="background:#005BBB;color:#fff"><td style="padding:8px 12px">Z toho věnuju Ukrajině</td><td style="padding:8px 12px;text-align:right"><strong>${o.donated} Kč</strong></td></tr>
 </table>
 <p style="font-size:14px">Jakmile platba dorazí, pražíme a odesíláme. Doručení 1-3 pracovní dny.</p>
 <p style="font-size:14px">Adam · BRAVE BREW · info@coffeeforua.cz</p>

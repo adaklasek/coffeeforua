@@ -125,12 +125,11 @@ function updateCart() {
   const subtotal  = Object.entries(cart).reduce((s, [k, v]) => s + PRICES[k] * v, 0);
   // Počet balíčků pro dopravu zdarma (bundle = 2 balíčky)
   const totalBags = cart.etiopie + cart.costarica + cart.oba * 2;
-  const extra     = parseInt(document.querySelector('input[name="prispevek"]:checked')?.value) || 0;
-  const donated   = (cart.etiopie + cart.costarica) * 100 + cart.oba * 200 + extra;
+  const donated   = (cart.etiopie + cart.costarica) * 100 + cart.oba * 200;
   const freeShip  = totalBags >= 2;
   const doprava   = document.getElementById('doprava')?.value || 'zasilkovna';
   const shipCost  = freeShip ? 0 : (SHIPPING_COST[doprava] || 60);
-  const total     = subtotal + shipCost + extra;
+  const total     = subtotal + shipCost;
   const isEmpty   = subtotal === 0;
 
   if (emptyHint) emptyHint.style.display = 'none';
@@ -144,8 +143,6 @@ function updateCart() {
     document.getElementById('summary-product').textContent       = lines.join(', ');
     document.getElementById('summary-product-price').textContent = subtotal + ' Kč';
     document.getElementById('summary-shipping').textContent      = freeShip ? 'zdarma' : shipCost + ' Kč';
-    document.getElementById('summary-extra-row').hidden          = extra === 0;
-    document.getElementById('summary-extra').textContent         = extra + ' Kč';
     document.getElementById('summary-total').textContent         = total + ' Kč';
     document.getElementById('summary-donation').textContent      = donated + ' Kč';
   }

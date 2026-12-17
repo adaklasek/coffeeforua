@@ -21,8 +21,8 @@ function animateCount(el, target, suffix = '') {
 
 // Update manually as orders come in, or connect to Google Sheets
 const BAGS = 35;
-// Jen to, co už opravdu odešlo (a máme na to doklad). Zvýšit po každém převodu.
-const KC = 2600;
+// Donace na webu = vždy prodané balíčky z objednávek x 100 Kč.
+const KC = BAGS * 100;
 
 const els = {
   counter:  document.getElementById('counter'),

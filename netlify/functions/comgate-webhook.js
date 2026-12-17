@@ -56,7 +56,7 @@ exports.handler = async (event) => {
 <p>platba <strong>${totalKc} Kč</strong> proběhla úspěšně. Káva je na řadě.</p>
 <div style="background:#f0fff4;border:2px solid #1a6e35;padding:16px 20px;margin:20px 0;border-radius:4px">
   <strong>Co se děje dál:</strong><br>
-  Zapražíme a odešleme Zásilkovnou do 3 pracovních dnů. Sledování zásilky dostaneš SMSkou od Zásilkovny.
+  Zapražíme a odešleme do 3 pracovních dnů. Až bude zásilka na místě, přijde ti zpráva od dopravce.
 </div>
 <p style="background:#EBF2FF;padding:12px 16px;border-radius:4px;font-size:14px">
   🇺🇦 100 Kč z každého balíčku jde přímo organizaci Resistance Support Club.

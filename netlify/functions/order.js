@@ -58,7 +58,7 @@ function calcOrder(d) {
   const totalBags = qty.etiopie + qty.costarica + qty.oba * 2;
   const freeShip  = totalBags >= 2;
   const doprava   = d.doprava || 'zasilkovna';
-  const shipCost  = freeShip ? 0 : (doprava === 'zasilkovna' ? 60 : 89);
+  const shipCost  = freeShip ? 0 : (doprava === 'kuryr' ? 89 : 60);
   const total     = subtotal + shipCost;
   const donated   = (qty.etiopie + qty.costarica) * 100 + qty.oba * 200;
 
@@ -170,11 +170,11 @@ function customerHtml(o, qrDataUrl) {
 ${qrBlock}
 <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px">
   ${itemsTableRows(o.items)}
-  <tr><td style="padding:8px 12px">Doprava</td><td style="padding:8px 12px;text-align:right">${o.doprava === 'zasilkovna' ? 'Zásilkovna - výdejní místo' : 'Zásilkovna - kurýr'}${o.vydejna ? ` (${o.vydejna})` : ''} ${o.shipCost === 0 ? '· zdarma' : `· ${o.shipCost} Kč`}</td></tr>
+  <tr><td style="padding:8px 12px">Doprava</td><td style="padding:8px 12px;text-align:right">${o.doprava === 'alzabox' ? 'AlzaBox' : o.doprava === 'kuryr' ? 'Zásilkovna - kurýr' : 'Zásilkovna - výdejní místo'}${o.vydejna ? ` (${o.vydejna})` : ''} ${o.shipCost === 0 ? '· zdarma' : `· ${o.shipCost} Kč`}</td></tr>
   <tr style="background:#0D0D0D;color:#fff"><td style="padding:8px 12px"><strong>Celkem</strong></td><td style="padding:8px 12px;text-align:right"><strong>${o.total} Kč</strong></td></tr>
   <tr style="background:#005BBB;color:#fff"><td style="padding:8px 12px">Z toho na Resistance Support Club</td><td style="padding:8px 12px;text-align:right"><strong>${o.donated} Kč</strong></td></tr>
 </table>
-<p style="font-size:14px">Jakmile platba dorazí, pražíme a odesíláme. Zásilkovna 1-3 pracovní dny.</p>
+<p style="font-size:14px">Jakmile platba dorazí, pražíme a odesíláme. Doručení 1-3 pracovní dny.</p>
 <p style="font-size:14px">Adam · BRAVE BREW · info@coffeeforua.cz</p>
 <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
 <p style="font-size:12px;color:#999">VS: ${o.vs} · ${o.date} ${o.time}</p>
@@ -255,7 +255,7 @@ async function createInvoice(o) {
   const lines = o.items.map(i => ({
     name: i.name, quantity: i.pocet, unit_price: i.price, vat_rate: 0,
   }));
-  if (o.shipCost > 0) lines.push({ name: 'Doprava Zásilkovna', quantity: 1, unit_price: o.shipCost, vat_rate: 0 });
+  if (o.shipCost > 0) lines.push({ name: o.doprava === 'alzabox' ? 'Doprava AlzaBox' : 'Doprava Zásilkovna', quantity: 1, unit_price: o.shipCost, vat_rate: 0 });
 
   const auth    = Buffer.from(`${email}:${token}`).toString('base64');
   const payload = JSON.stringify({

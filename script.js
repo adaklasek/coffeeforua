@@ -20,8 +20,9 @@ function animateCount(el, target, suffix = '') {
 }
 
 // Update manually as orders come in, or connect to Google Sheets
-const BAGS = 50;
-const KC = BAGS * 100;
+const BAGS = 35;
+// Jen to, co už opravdu odešlo (a máme na to doklad). Zvýšit po každém převodu.
+const KC = 2600;
 
 const els = {
   counter:  document.getElementById('counter'),
@@ -63,7 +64,7 @@ const PACKETA_API_KEY = '1e13f3ef06a99418';
 // ─── Košík ────────────────────────────────────────────────────────────────────
 const PRICES        = { etiopie: 340, costarica: 320, oba: 660 };
 const NAMES_SHORT   = { etiopie: 'Ethiopia', costarica: 'Costa Rica', oba: 'Bundle' };
-const SHIPPING_COST = { zasilkovna: 60, kuryr: 89 };
+const SHIPPING_COST = { alzabox: 60, zasilkovna: 60, kuryr: 89 };
 
 const cart = { etiopie: 0, costarica: 0, oba: 0 };
 
@@ -123,7 +124,19 @@ function togglePickup(val) {
   const vydejnaInput = document.getElementById('vydejna-name');
   const adresaInput  = document.getElementById('adresa');
 
-  if (val === 'zasilkovna') {
+  if (val === 'zasilkovna' || val === 'alzabox') {
+    const alza = val === 'alzabox';
+    if (vydejnaInput.dataset.mode !== val) {
+      vydejnaInput.value = '';
+      document.getElementById('vydejna-id').value = '';
+      document.getElementById('pickup-hint').style.display = 'none';
+      vydejnaInput.dataset.mode = val;
+    }
+    vydejnaInput.readOnly    = !alza;
+    vydejnaInput.placeholder = alza ? 'Např. Opava, Olomoucká 8' : 'Klikni na tlačítko a vyber výdejní místo';
+    document.getElementById('pickup-label').textContent = alza ? 'Který AlzaBox? *' : 'Výdejní místo *';
+    document.getElementById('pickup-btn').style.display   = alza ? 'none' : '';
+    document.getElementById('alzabox-help').style.display = alza ? '' : 'none';
     pickupWrap.style.display  = '';
     addressWrap.style.display = 'none';
     vydejnaInput.required = true;
@@ -135,6 +148,9 @@ function togglePickup(val) {
     if (adresaInput) adresaInput.required = true;
   }
 }
+
+// Nastavit pole podle výchozí dopravy
+if (document.getElementById('doprava')) togglePickup(document.getElementById('doprava').value);
 
 // ─── Zásilkovna widget - otevřít a zobrazit výsledek ─────────────────────────
 function openPacketa() {
@@ -189,6 +205,9 @@ function validateForm(data) {
   }
   if (data.doprava === 'zasilkovna' && !data['vydejna']?.trim()) {
     errors.push({ name: 'vydejna', msg: 'Vyberte výdejní místo Zásilkovny.' });
+  }
+  if (data.doprava === 'alzabox' && !data['vydejna']?.trim()) {
+    errors.push({ name: 'vydejna', msg: 'Napište, do kterého AlzaBoxu to máme poslat.' });
   }
   if (data.doprava === 'kuryr' && !data.adresa?.trim()) {
     errors.push({ name: 'adresa', msg: 'Zadejte doručovací adresu.' });

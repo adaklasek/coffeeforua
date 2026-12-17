@@ -272,7 +272,7 @@
         <div class="pribeh-right">
           <div class="pribeh-numbers">
             <div class="pribeh-num-item">
-              <span class="pribeh-big">5 000 Kč</span>
+              <span class="pribeh-big">2 600 Kč</span>
               <span class="pribeh-desc">odesláno na Ukrajinu</span>
             </div>
             <div class="pribeh-num-item">
@@ -316,7 +316,7 @@
               <span class="ds-num">2</span>
               <div>
                 <strong>Dostaneš kávu</strong>
-                <span>Zásilkovnou do 3 pracovních dnů. Čerstvě pražená, ne ze skladu.</span>
+                <span>Do AlzaBoxu nebo Zásilkovnou do 3 pracovních dnů. Čerstvě pražená, ne ze skladu.</span>
               </div>
             </div>
             <div class="dopad-step">
@@ -377,11 +377,11 @@
         </details>
         <details class="faq-item">
           <summary>Jak objednám?</summary>
-          <p>Formulář dole. Vyplníš, vyber platbu - kartou (Visa, Mastercard, okamžité přesměrování na bránu Comgate) nebo bankovním převodem (QR kód a instrukce přijdou emailem). Praženo a odesláno Zásilkovnou do 3 pracovních dnů. Žádná registrace, žádný účet, žádná aplikace.</p>
+          <p>Formulář dole. Vyplníš, vyber platbu - kartou (Visa, Mastercard, okamžité přesměrování na bránu Comgate) nebo bankovním převodem (QR kód a instrukce přijdou emailem). Praženo a odesláno do AlzaBoxu nebo Zásilkovnou do 3 pracovních dnů. Žádná registrace, žádný účet, žádná aplikace.</p>
         </details>
         <details class="faq-item">
           <summary>Kolik stojí doprava?</summary>
-          <p>Zásilkovna na výdejní místo 60 Kč. Kurýr přímo na adresu 89 Kč. Od 2 balíčků doprava zdarma. Tipujeme, že vezmeš dva.</p>
+          <p>AlzaBox 60 Kč. Zásilkovna na výdejní místo 60 Kč. Kurýr přímo na adresu 89 Kč. Od 2 balíčků doprava zdarma. Tipujeme, že vezmeš dva.</p>
         </details>
       </div>
     </div>
@@ -484,6 +484,7 @@
           <div class="form-group">
             <label>Doručení</label>
             <select name="doprava" id="doprava" onchange="togglePickup(this.value); updateCart()">
+              <option value="alzabox">AlzaBox (60 Kč)</option>
               <option value="zasilkovna">Zásilkovna - výdejní místo (60 Kč)</option>
               <option value="kuryr">Zásilkovna - kurýr na adresu (89 Kč)</option>
             </select>
@@ -492,12 +493,13 @@
 
         <!-- Zásilkovna widget -->
         <div class="form-group" id="pickup-wrap">
-          <label>Výdejní místo *</label>
+          <label id="pickup-label">Výdejní místo *</label>
           <div class="pickup-row">
             <input type="text" name="vydejna" id="vydejna-name" readonly placeholder="Klikni na tlačítko a vyber výdejní místo" required>
             <input type="hidden" name="vydejna_id" id="vydejna-id">
-            <button type="button" class="btn-pickup" onclick="openPacketa()">Vybrat místo →</button>
+            <button type="button" class="btn-pickup" id="pickup-btn" onclick="openPacketa()">Vybrat místo →</button>
           </div>
+          <p id="alzabox-help" style="display:none;font-size:0.8rem;margin:0.4rem 0 0">Napiš město a ulici AlzaBoxu. <a href="https://www.alza.cz/alzabox" target="_blank" rel="noopener" style="text-decoration:underline">Najít AlzaBox na mapě ↗</a></p>
           <p class="pickup-hint" id="pickup-hint" style="display:none">
             <span class="pickup-check">✓</span> <span id="pickup-selected-label"></span>
             <button type="button" class="pickup-change" onclick="openPacketa()">Změnit</button>
@@ -605,7 +607,7 @@
       <div class="footer-col">
         <h5>Partneři</h5>
         <p><a href="https://resistance.support/" target="_blank" rel="noopener">Resistance Support Club</a></p>
-        <p>Doprava: Zásilkovna</p>
+        <p>Doprava: AlzaBox, Zásilkovna</p>
         <p>Platby: <a href="https://www.comgate.eu/cs/platebni-brana" target="_blank" rel="noopener">Comgate</a></p>
       </div>
       <div class="footer-col">

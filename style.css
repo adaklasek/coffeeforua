@@ -712,3 +712,13 @@ footer { background: var(--black); }
 }
 .fps-logos a { display: flex; }
 .fps-logos a:hover svg { opacity: 1; }
+
+/* Příspěvek navíc */
+.extra-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+.extra-opts .extra-opt { display: flex; align-items: center; justify-content: center; margin: 0; padding: 0.7rem 0.4rem; border: 1px solid rgba(13,13,13,0.15); border-radius: 4px; background: #fff; cursor: pointer; font-size: 0.88rem; font-weight: 600; text-transform: none; letter-spacing: 0; text-align: center; position: relative; transition: border-color 0.15s, background 0.15s; }
+.extra-opts .extra-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.extra-opts .extra-opt:has(input:checked) { border-color: #005BBB; background: #005BBB; color: #fff; }
+.extra-opts .extra-opt:has(input:focus-visible) { outline: 2px solid #005BBB; outline-offset: 2px; }
+.extra-note { font-size: 0.78rem; color: #666; margin: 0.5rem 0 0; }
+#summary-extra-row[hidden] { display: none; }
+@media (max-width: 480px) { .extra-opts { grid-template-columns: repeat(2, 1fr); } }

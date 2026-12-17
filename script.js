@@ -19,10 +19,11 @@ function animateCount(el, target, suffix = '') {
   requestAnimationFrame(tick);
 }
 
-// Update manually as orders come in, or connect to Google Sheets
-const BAGS = 35;
-// Donace na webu = vždy prodané balíčky z objednávek x 100 Kč.
-const KC = BAGS * 100;
+// Počet balíčků a donace se berou z objednávek (publikovaná tabulka, jen dvě čísla).
+// Hodnoty níže jsou záloha, kdyby se tabulka nenačetla.
+const STATS_URL = '';
+let BAGS = 35;
+let KC = BAGS * 100;
 
 const els = {
   counter:  document.getElementById('counter'),
@@ -48,6 +49,24 @@ const io = new IntersectionObserver(entries => {
 });
 Object.values(els).forEach(el => { if (el) io.observe(el); });
 
+function applyStats(bags, extra) {
+  BAGS = bags;
+  KC   = bags * 100 + extra;
+  const pribeh = document.getElementById('pribeh-kc');
+  if (pribeh) pribeh.textContent = KC.toLocaleString('cs-CZ') + ' Kč';
+  // Znovu spustit animaci, i kdyby už mezitím doběhla se záložními čísly
+  Object.values(els).forEach(el => { if (el) { io.unobserve(el); io.observe(el); } });
+}
+if (STATS_URL) {
+  fetch(STATS_URL)
+    .then(r => r.ok ? r.text() : Promise.reject(r.status))
+    .then(t => {
+      const m = t.trim().match(/^(\d+),(\d+)$/);
+      if (m && +m[1] >= 35) applyStats(+m[1], +m[2]);
+    })
+    .catch(() => {});
+}
+
 // Duplicate ticker for seamless loop
 const ticker = document.querySelector('.ticker-inner');
 if (ticker) ticker.innerHTML += ticker.innerHTML;
@@ -62,11 +81,30 @@ if (heroFlip) {
 const PACKETA_API_KEY = '1e13f3ef06a99418';
 
 // ─── Košík ────────────────────────────────────────────────────────────────────
-const PRICES        = { etiopie: 340, costarica: 320, oba: 660 };
+// Nové ceny platí od 18. 12. 2026 00:00. Stejné pravidlo je v netlify/functions/order.js.
+const PRICE_SWITCH  = Date.parse('2026-12-18T00:00:00+01:00');
+const pricesAt      = t => t >= PRICE_SWITCH
+  ? { etiopie: 365, costarica: 345, oba: 699 }
+  : { etiopie: 340, costarica: 320, oba: 660 };
+let PRICES          = pricesAt(Date.now());
 const NAMES_SHORT   = { etiopie: 'Ethiopia', costarica: 'Costa Rica', oba: 'Bundle' };
 const SHIPPING_COST = { alzabox: 60, zasilkovna: 60, kuryr: 89 };
 
 const cart = { etiopie: 0, costarica: 0, oba: 0 };
+
+function renderPrices() {
+  PRICES = pricesAt(Date.now());
+  document.querySelectorAll('[data-price]').forEach(el => { el.textContent = PRICES[el.dataset.price]; });
+  Object.keys(cart).forEach(k => {
+    const subEl = document.getElementById('sub-' + k);
+    if (subEl) subEl.textContent = cart[k] > 0 ? (PRICES[k] * cart[k]) + ' Kč' : '';
+  });
+  updateCart();
+}
+renderPrices();
+if (Date.now() < PRICE_SWITCH && PRICE_SWITCH - Date.now() < 2147483647) {
+  setTimeout(renderPrices, PRICE_SWITCH - Date.now() + 500);
+}
 
 function changeQty(key, delta) {
   cart[key] = Math.max(0, (cart[key] || 0) + delta);
@@ -87,11 +125,12 @@ function updateCart() {
   const subtotal  = Object.entries(cart).reduce((s, [k, v]) => s + PRICES[k] * v, 0);
   // Počet balíčků pro dopravu zdarma (bundle = 2 balíčky)
   const totalBags = cart.etiopie + cart.costarica + cart.oba * 2;
-  const donated   = (cart.etiopie + cart.costarica) * 100 + cart.oba * 200;
+  const extra     = parseInt(document.querySelector('input[name="prispevek"]:checked')?.value) || 0;
+  const donated   = (cart.etiopie + cart.costarica) * 100 + cart.oba * 200 + extra;
   const freeShip  = totalBags >= 2;
   const doprava   = document.getElementById('doprava')?.value || 'zasilkovna';
   const shipCost  = freeShip ? 0 : (SHIPPING_COST[doprava] || 60);
-  const total     = subtotal + shipCost;
+  const total     = subtotal + shipCost + extra;
   const isEmpty   = subtotal === 0;
 
   if (emptyHint) emptyHint.style.display = 'none';
@@ -105,6 +144,8 @@ function updateCart() {
     document.getElementById('summary-product').textContent       = lines.join(', ');
     document.getElementById('summary-product-price').textContent = subtotal + ' Kč';
     document.getElementById('summary-shipping').textContent      = freeShip ? 'zdarma' : shipCost + ' Kč';
+    document.getElementById('summary-extra-row').hidden          = extra === 0;
+    document.getElementById('summary-extra').textContent         = extra + ' Kč';
     document.getElementById('summary-total').textContent         = total + ' Kč';
     document.getElementById('summary-donation').textContent      = donated + ' Kč';
   }
@@ -252,11 +293,16 @@ if (form) {
       const res = await fetch(form.action, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, shown_total: parseInt(document.getElementById('summary-total').textContent) }),
       });
 
       const json = await res.json().catch(() => null);
       const platbaVal = data.platba || 'karta';
+
+      if (res.status === 409 && json?.error === 'price_changed') {
+        renderPrices();
+        throw new Error('Ceny se právě změnily. Zkontroluj prosím novou částku a odešli objednávku znovu. Pokud se částka nezměnila, obnov stránku.');
+      }
 
       if (json?.paymentUrl) {
         // Přesměrovat na Comgate platební bránu
@@ -277,7 +323,14 @@ if (form) {
           }
         }
         form.reset();
-        document.getElementById('order-summary')?.classList.remove('active');
+        Object.keys(cart).forEach(k => {
+          cart[k] = 0;
+          document.getElementById('qty-' + k).textContent = '0';
+          document.getElementById('inp-' + k).value = '0';
+          document.getElementById('ci-' + k).classList.remove('ci-active');
+        });
+        renderPrices();
+        togglePickup(document.getElementById('doprava').value);
         const hint = document.getElementById('pickup-hint');
         if (hint) hint.style.display = 'none';
       } else if (!res.ok && json?.error === 'payment_gateway_error') {

@@ -26,7 +26,12 @@ const querystring = require('querystring');
 const QRCode = require('qrcode');
 
 // ─── Config ──────────────────────────────────────────────────────────────────
-const PRICES = { etiopie: 340, costarica: 320, oba: 660 };
+// Nové ceny platí od 18. 12. 2026 00:00. Stejné pravidlo je ve script.js.
+const PRICE_SWITCH = Date.parse('2026-12-18T00:00:00+01:00');
+const pricesAt = t => t >= PRICE_SWITCH
+  ? { etiopie: 365, costarica: 345, oba: 699 }
+  : { etiopie: 340, costarica: 320, oba: 660 };
+const EXTRA_OPTIONS = [0, 100, 200, 500];
 const NAMES  = {
   etiopie:   'Ethiopia Single Origin 250g',
   costarica: 'Costa Rica Single Origin 250g',
@@ -42,6 +47,7 @@ function parseBody(event) {
 }
 
 function calcOrder(d) {
+  const PRICES = pricesAt(Date.now());
   const qty = {
     etiopie:   Math.max(0, parseInt(d.qty_etiopie)   || 0),
     costarica: Math.max(0, parseInt(d.qty_costarica) || 0),
@@ -59,8 +65,9 @@ function calcOrder(d) {
   const freeShip  = totalBags >= 2;
   const doprava   = d.doprava || 'zasilkovna';
   const shipCost  = freeShip ? 0 : (doprava === 'kuryr' ? 89 : 60);
-  const total     = subtotal + shipCost;
-  const donated   = (qty.etiopie + qty.costarica) * 100 + qty.oba * 200;
+  const extra     = EXTRA_OPTIONS.includes(parseInt(d.prispevek)) ? parseInt(d.prispevek) : 0;
+  const total     = subtotal + shipCost + extra;
+  const donated   = (qty.etiopie + qty.costarica) * 100 + qty.oba * 200 + extra;
 
   const now = new Date();
   const vs  = `${String(now.getFullYear()).slice(-2)}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}${String(Math.floor(1000 + Math.random()*9000))}`;
@@ -77,9 +84,9 @@ function calcOrder(d) {
     adresa:   d.adresa   || '',
     poznamka: d.poznamka || '',
     platba:   d.platba === 'prevod' ? 'prevod' : 'karta',
-    items, qty, subtotal, shipCost, total, donated, vs, nazev,
-    date: now.toLocaleDateString('cs-CZ'),
-    time: now.toLocaleTimeString('cs-CZ'),
+    items, qty, subtotal, shipCost, extra, total, donated, vs, nazev,
+    date: now.toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague' }),
+    time: now.toLocaleTimeString('cs-CZ', { timeZone: 'Europe/Prague' }),
   };
 }
 
@@ -171,8 +178,9 @@ ${qrBlock}
 <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px">
   ${itemsTableRows(o.items)}
   <tr><td style="padding:8px 12px">Doprava</td><td style="padding:8px 12px;text-align:right">${o.doprava === 'alzabox' ? 'AlzaBox' : o.doprava === 'kuryr' ? 'Zásilkovna - kurýr' : 'Zásilkovna - výdejní místo'}${o.vydejna ? ` (${o.vydejna})` : ''} ${o.shipCost === 0 ? '· zdarma' : `· ${o.shipCost} Kč`}</td></tr>
+  ${o.extra ? `<tr style="background:#f5f5f5"><td style="padding:8px 12px">Příspěvek na Ukrajinu navíc</td><td style="padding:8px 12px;text-align:right">${o.extra} Kč</td></tr>` : ''}
   <tr style="background:#0D0D0D;color:#fff"><td style="padding:8px 12px"><strong>Celkem</strong></td><td style="padding:8px 12px;text-align:right"><strong>${o.total} Kč</strong></td></tr>
-  <tr style="background:#005BBB;color:#fff"><td style="padding:8px 12px">Z toho na Resistance Support Club</td><td style="padding:8px 12px;text-align:right"><strong>${o.donated} Kč</strong></td></tr>
+  <tr style="background:#005BBB;color:#fff"><td style="padding:8px 12px">Z toho na Ukrajinu</td><td style="padding:8px 12px;text-align:right"><strong>${o.donated} Kč</strong></td></tr>
 </table>
 <p style="font-size:14px">Jakmile platba dorazí, pražíme a odesíláme. Doručení 1-3 pracovní dny.</p>
 <p style="font-size:14px">Adam · BRAVE BREW · info@coffeeforua.cz</p>
@@ -193,7 +201,7 @@ Telefon:  ${o.telefon}
 Polozky:
 ${itemLines}
 Doprava:  ${o.doprava}${o.vydejna ? ` (${o.vydejna})` : ''}${o.adresa ? `\nAdresa:   ${o.adresa}` : ''}
-Celkem:   ${o.total} Kc  (donace: ${o.donated} Kc)
+Celkem:   ${o.total} Kc  (donace: ${o.donated} Kc${o.extra ? `, z toho prispevek navic ${o.extra} Kc` : ''})
 VS:       ${o.vs}
 Datum:    ${o.date} ${o.time}
 ${o.poznamka ? `\nPoznamka: ${o.poznamka}` : ''}
@@ -256,6 +264,7 @@ async function createInvoice(o) {
     name: i.name, quantity: i.pocet, unit_price: i.price, vat_rate: 0,
   }));
   if (o.shipCost > 0) lines.push({ name: o.doprava === 'alzabox' ? 'Doprava AlzaBox' : 'Doprava Zásilkovna', quantity: 1, unit_price: o.shipCost, vat_rate: 0 });
+  if (o.extra > 0) lines.push({ name: 'Dobrovolný příspěvek na Ukrajinu', quantity: 1, unit_price: o.extra, vat_rate: 0 });
 
   const auth    = Buffer.from(`${email}:${token}`).toString('base64');
   const payload = JSON.stringify({
@@ -285,7 +294,7 @@ async function logToSheet(o) {
       jmeno:    o.jmeno,
       email:    o.email,
       telefon:  o.telefon,
-      produkty: o.items.map(i => `${NAMES_SHORT[i.kava]} ${i.pocet}x`).join(' + '),
+      produkty: o.items.map(i => `${NAMES_SHORT[i.kava]} ${i.pocet}x`).join(' + ') + (o.extra ? ` + Dar navic ${o.extra} Kc` : ''),
       celkem:   o.total,
       platba:   o.platba,
       doruceni: o.doprava + (o.vydejna ? ` - ${o.vydejna}` : '') + (o.adresa ? ` - ${o.adresa}` : ''),
@@ -313,9 +322,18 @@ exports.handler = async (event) => {
   if (event.httpMethod === 'GET')     return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
   if (event.httpMethod !== 'POST')    return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method Not Allowed' }) };
 
-  let o;
-  try { o = calcOrder(parseBody(event)); } catch(e) {
+  let o, shownTotal;
+  try {
+    const body = parseBody(event);
+    shownTotal = parseInt(body.shown_total);
+    o = calcOrder(body);
+  } catch(e) {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'Bad Request' }) };
+  }
+
+  // Zákazník viděl jinou částku, než bychom strhli (typicky objednávka přes půlnoc změny cen)
+  if (shownTotal && shownTotal !== o.total) {
+    return { statusCode: 409, headers, body: JSON.stringify({ error: 'price_changed', total: o.total }) };
   }
 
   if (!o.email) {

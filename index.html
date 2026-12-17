@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261217">
 </head>
 <body>
 
@@ -146,7 +146,7 @@
               <span>100 Kč z tohoto balíčku letí na Ukrajinu.</span>
             </div>
             <div class="kava-footer">
-              <div class="kava-price">340 Kč</div>
+              <div class="kava-price"><span data-price="etiopie">365</span> Kč</div>
               <a href="#objednat" class="btn-black-sm" onclick="changeQty('etiopie',1)">Objednat →</a>
             </div>
           </div>
@@ -179,7 +179,7 @@
               <span>100 Kč z tohoto balíčku letí na Ukrajinu.</span>
             </div>
             <div class="kava-footer">
-              <div class="kava-price">320 Kč</div>
+              <div class="kava-price"><span data-price="costarica">345</span> Kč</div>
               <a href="#objednat" class="btn-black-sm" onclick="changeQty('costarica',1)">Objednat →</a>
             </div>
           </div>
@@ -190,7 +190,7 @@
         <div class="bundle-bar-inner">
           <div class="bundle-text">
             <strong>Nechceš si vybírat? Správně.</strong>
-            <span>Ethiopia + Costa Rica · 660 Kč · doprava zdarma · 200 Kč na Ukrajinu</span>
+            <span>Ethiopia + Costa Rica · <span data-price="oba">699</span> Kč · doprava zdarma · 200 Kč na Ukrajinu</span>
           </div>
           <a href="#objednat" class="btn-yellow" onclick="changeQty('oba',1)">Beru oboje →</a>
         </div>
@@ -272,7 +272,7 @@
         <div class="pribeh-right">
           <div class="pribeh-numbers">
             <div class="pribeh-num-item">
-              <span class="pribeh-big">3 500 Kč</span>
+              <span class="pribeh-big" id="pribeh-kc">3 500 Kč</span>
               <span class="pribeh-desc">odesláno na Ukrajinu</span>
             </div>
             <div class="pribeh-num-item">
@@ -381,7 +381,7 @@
         </details>
         <details class="faq-item">
           <summary>Kolik stojí doprava?</summary>
-          <p>AlzaBox 60 Kč. Zásilkovna na výdejní místo 60 Kč. Kurýr přímo na adresu 89 Kč. Od 2 balíčků doprava zdarma. Tipujeme, že vezmeš dva.</p>
+          <p>AlzaBox 60 Kč. Zásilkovna na výdejní místo 60 Kč. Kurýr přímo na adresu 89 Kč. Od 2 balíčků a u každé objednávky s bundlem je doprava zdarma. Tipujeme, že vezmeš dva.</p>
         </details>
       </div>
     </div>
@@ -435,7 +435,7 @@
             <div class="cart-item" id="ci-etiopie">
               <div class="ci-info">
                 <strong class="ci-name">Ethiopia Single Origin 250g</strong>
-                <span class="ci-price">340 Kč / ks · světlá pražba</span>
+                <span class="ci-price"><span data-price="etiopie">365</span> Kč / ks · světlá pražba</span>
               </div>
               <div class="ci-qty-ctrl">
                 <button type="button" class="ci-btn" onclick="changeQty('etiopie',-1)" aria-label="Méně">−</button>
@@ -448,7 +448,7 @@
             <div class="cart-item" id="ci-costarica">
               <div class="ci-info">
                 <strong class="ci-name">Costa Rica Single Origin 250g</strong>
-                <span class="ci-price">320 Kč / ks · středně pražená</span>
+                <span class="ci-price"><span data-price="costarica">345</span> Kč / ks · středně pražená</span>
               </div>
               <div class="ci-qty-ctrl">
                 <button type="button" class="ci-btn" onclick="changeQty('costarica',-1)" aria-label="Méně">−</button>
@@ -461,7 +461,7 @@
             <div class="cart-item" id="ci-oba">
               <div class="ci-info">
                 <strong class="ci-name">Bundle: Ethiopia + Costa Rica</strong>
-                <span class="ci-price">660 Kč / set · 2× 250g</span>
+                <span class="ci-price"><span data-price="oba">699</span> Kč / set · 2× 250g</span>
               </div>
               <div class="ci-qty-ctrl">
                 <button type="button" class="ci-btn" onclick="changeQty('oba',-1)" aria-label="Méně">−</button>
@@ -512,6 +512,18 @@
           <input type="text" name="adresa" id="adresa" required placeholder="Ulice č.p., město, PSČ">
         </div>
 
+        <!-- Příspěvek navíc -->
+        <div class="form-group">
+          <span class="cart-label">Chceš na Ukrajinu přidat něco navíc?</span>
+          <div class="extra-opts">
+            <label class="extra-opt"><input type="radio" name="prispevek" value="0" checked onchange="updateCart()"><span>Teď ne</span></label>
+            <label class="extra-opt"><input type="radio" name="prispevek" value="100" onchange="updateCart()"><span>+ 100 Kč</span></label>
+            <label class="extra-opt"><input type="radio" name="prispevek" value="200" onchange="updateCart()"><span>+ 200 Kč</span></label>
+            <label class="extra-opt"><input type="radio" name="prispevek" value="500" onchange="updateCart()"><span>+ 500 Kč</span></label>
+          </div>
+          <p class="extra-note">Přičte se k objednávce a celou částku pošlu na Ukrajinu. Adam</p>
+        </div>
+
         <!-- Live cenový souhrn -->
         <div class="order-summary" id="order-summary">
           <div class="os-row">
@@ -522,13 +534,17 @@
             <span>Doprava</span>
             <span id="summary-shipping">60 Kč</span>
           </div>
+          <div class="os-row" id="summary-extra-row" hidden>
+            <span>Příspěvek na Ukrajinu navíc</span>
+            <span id="summary-extra"></span>
+          </div>
           <div class="os-divider"></div>
           <div class="os-row os-total">
             <strong>Celkem</strong>
             <strong id="summary-total">-</strong>
           </div>
           <div class="os-row os-donation">
-            <span>🇺🇦 Z toho na Resistance Support Club</span>
+            <span>🇺🇦 Z toho na Ukrajinu</span>
             <strong id="summary-donation">-</strong>
           </div>
         </div>
@@ -653,6 +669,6 @@
   </footer>
 
   <script src="https://widget.packeta.com/v6/www/js/library.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=20261217"></script>
 </body>
 </html>
